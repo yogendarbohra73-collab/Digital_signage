@@ -150,6 +150,59 @@ ScreenCraft stores its SQLite database (`data/signage.db`) and uploaded media fi
 
 ---
 
+## Adding Google Drive Integration
+
+You can connect Google Drive to ScreenCraft either to **import images and videos directly from a user's Google Drive** (OAuth 2.0) or to **store uploaded media and database backups externally** (Service Account — helpful on hosts without a persistent disk).
+
+### Option A: User OAuth 2.0 (Import Media from Google Drive)
+
+1. **Enable APIs in Google Cloud Console**
+   - Open the [Google Cloud Console](https://console.cloud.google.com/) and create or select a project.
+   - Go to **APIs & Services → Library** and enable the **Google Drive API** (and **Google Picker API** if you want Google's file-picker modal).
+2. **Configure OAuth Consent Screen & Credentials**
+   - Go to **APIs & Services → OAuth consent screen**, configure your app details, and add the required scope:
+     - `https://www.googleapis.com/auth/drive.readonly` *(import/read images & videos)*, or
+     - `https://www.googleapis.com/auth/drive.file` *(upload and manage files created by ScreenCraft)*.
+   - Go to **APIs & Services → Credentials → Create Credentials → OAuth client ID** and choose **Web application**.
+   - Add your **Authorized JavaScript origins**:
+     - `http://localhost:3000` (local development)
+     - `https://<your-service>.onrender.com` (production Render URL)
+   - Copy the generated **Client ID**.
+3. **Add Environment Variables**
+   - Add `VITE_GOOGLE_CLIENT_ID` (and `VITE_GOOGLE_API_KEY` if using Google Picker) to your local `.env` and to Render's **Environment** settings. Never commit `.env` files or client secrets to Git.
+4. **Connect in the App**
+   - Add a **Connect Google Drive** button in `src/components/StudioPanels.tsx` using Google Identity Services (`google.accounts.oauth2.initTokenClient`) to obtain a short-lived user access token in the browser.
+   - Send the selected Drive file ID along with the user's OAuth token (in an `Authorization` or custom header) to a new admin-protected endpoint in `server.ts` (e.g., `POST /api/media/import-drive`) that fetches the file from `https://www.googleapis.com/drive/v3/files/<fileId>?alt=media`, validates MIME type and magic bytes via `server/storage.ts`, and saves it to the chosen display section.
+
+### Option B: Service Account (Server-Side Media Storage & Backups)
+
+1. **Create a Service Account**
+   - In Google Cloud Console, enable the **Google Drive API**.
+   - Go to **IAM & Admin → Service Accounts → Create Service Account**, then create and download a **JSON key**.
+2. **Share a Target Drive Folder**
+   - Create a dedicated folder in Google Drive (e.g., `ScreenCraft Media`) and share it (**Editor** access) with your Service Account's `client_email`.
+   - Copy the folder ID from the Google Drive folder URL (`https://drive.google.com/drive/folders/<FOLDER_ID>`).
+3. **Install the Google APIs SDK**
+   ```bash
+   npm install googleapis
+   ```
+4. **Configure Environment Variables (Local & Render)**
+   Add these variables to `.env` (locally) and your Render service's **Environment** panel:
+
+   | Key | Value / Notes |
+   | --- | --- |
+   | `GOOGLE_DRIVE_FOLDER_ID` | ID of the shared Google Drive folder. |
+   | `GOOGLE_SERVICE_ACCOUNT_JSON` | Full JSON contents (or Base64-encoded JSON) of the Service Account key. |
+
+5. **Hook Into Storage**
+   - Initialize `google.auth.GoogleAuth` with the `https://www.googleapis.com/auth/drive.file` scope inside `server/storage.ts`.
+   - Upload validated media files from `POST /api/media/upload` into `GOOGLE_DRIVE_FOLDER_ID` and store the returned Drive `fileId` in `media_items`, streaming files back through `GET /api/uploads/:filename` (with the existing `nosniff` and sandbox CSP headers intact).
+   - Optionally schedule a periodic upload of `data/signage.db` snapshots to the same Drive folder for automated off-host backups.
+
+> **Security Note:** Never commit Service Account JSON keys or OAuth secrets to Git. Always store credentials in `.env` locally (already excluded by `.gitignore`) and in your hosting provider's secret/environment manager in production.
+
+---
+
 ## Quick Usage Guide
 
 1. **Sign In / First-Run Setup:** Open `http://localhost:3000`. On a fresh database (when `ADMIN_PASSWORD` is not set), create your administrator account; otherwise sign in with your configured credentials.
