@@ -1,0 +1,6 @@
+{
+  "name": "ScreenCraft",
+  "description": "Web-based multi-section media display, digital signage, and remote advertisement management platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
