@@ -116,6 +116,40 @@ npx tsx --test src/utils/signageLogic.test.ts server/security.test.ts
 
 ---
 
+## Deploying to Render
+
+ScreenCraft runs as a single Node.js Web Service (serving the React frontend, Express API, and `/ws` WebSocket hub on the same port).
+
+### 1. Create a Render Web Service
+1. Push this repository to GitHub (or GitLab).
+2. In the [Render Dashboard](https://dashboard.render.com/), click **New +** → **Web Service** and connect your repository.
+3. Configure the service settings:
+   - **Runtime:** `Node`
+   - **Build Command:** `npm install --include=dev && npm run build`
+   - **Start Command:** `NODE_ENV=production npx tsx server.ts`
+   - **Health Check Path:** `/api/auth/status`
+
+### 2. Configure Environment Variables
+Under **Environment** in your Render service settings, add:
+
+| Key | Value / Notes |
+| --- | --- |
+| `NODE_ENV` | `production` |
+| `ADMIN_USER_ID` | *(Optional)* Pre-configured admin login ID (e.g. `admin`). |
+| `ADMIN_PASSWORD` | *(Optional, Recommended)* Strong administrator password. If omitted, you will create the admin account via the browser on first launch. |
+
+> **Note:** Render automatically sets `PORT` and terminates HTTPS/TLS (`X-Forwarded-Proto: https`), which ScreenCraft picks up automatically for both HTTP and `wss://` WebSocket connections.
+
+### 3. Attach a Persistent Disk (Recommended for Production)
+ScreenCraft stores its SQLite database (`data/signage.db`) and uploaded media files (`data/uploads/`) inside the `data/` folder:
+1. In your Render Web Service, open **Disks** → **Add Disk**.
+2. Set the **Mount Path** to `/opt/render/project/src/data` (or `<your-repo-root>/data` if using a custom Root Directory).
+3. Choose a size suited to your uploaded images and videos (e.g. `10 GB`+).
+
+> **Important:** Render's **Free** tier uses an ephemeral filesystem (uploads and database changes reset on redeploy or sleep) and spins down after inactivity. For continuous 24/7 digital signage and persistent media storage, use a **Starter** (or higher) paid instance with a Persistent Disk attached.
+
+---
+
 ## Quick Usage Guide
 
 1. **Sign In / First-Run Setup:** Open `http://localhost:3000`. On a fresh database (when `ADMIN_PASSWORD` is not set), create your administrator account; otherwise sign in with your configured credentials.
