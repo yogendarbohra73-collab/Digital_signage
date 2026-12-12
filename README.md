@@ -125,7 +125,7 @@ ScreenCraft runs as a single Node.js Web Service (serving the React frontend, Ex
 2. In the [Render Dashboard](https://dashboard.render.com/), click **New +** → **Web Service** and connect your repository.
 3. Configure the service settings:
    - **Runtime:** `Node`
-   - **Build Command:** `npm install --include=dev && npm run build`
+   - **Build Command:** `npm install --include=dev && npm run build` OR "npm install -D esbuild@^0.28.0 && npm install --include=dev --legacy-peer-deps && npm run build"
    - **Start Command:** `NODE_ENV=production npx tsx server.ts`
    - **Health Check Path:** `/api/auth/status`
 
