@@ -118,7 +118,7 @@ npx tsx --test src/utils/signageLogic.test.ts server/security.test.ts
 
 ## Deploying to Render
 
-> **Other hosting guides:** See [SELF_HOSTING_GUIDE.md](./SELF_HOSTING_GUIDE.md) for local server + custom domain setup (PM2/systemd, Cloudflare Tunnel, Nginx, Caddy) or [DRIVEX_GUIDE.md](./DRIVEX_GUIDE.md) for using DriveX (`drvx.net`) with ScreenCraft.
+> **Other hosting guides:** See [CLOUDFLARE_GUIDE.md](./CLOUDFLARE_GUIDE.md) for step-by-step `dash.cloudflare.com` Tunnel setup, [SELF_HOSTING_GUIDE.md](./SELF_HOSTING_GUIDE.md) for local server + custom domain setup (PM2/systemd, Nginx, Caddy), or [DRIVEX_GUIDE.md](./DRIVEX_GUIDE.md) for using DriveX (`drvx.net`) with ScreenCraft.
 
 ScreenCraft runs as a single Node.js Web Service (serving the React frontend, Express API, and `/ws` WebSocket hub on the same port).
 
