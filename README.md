@@ -118,6 +118,8 @@ npx tsx --test src/utils/signageLogic.test.ts server/security.test.ts
 
 ## Deploying to Render
 
+> **Self-hosting on a local server or your own domain?** See [SELF_HOSTING_GUIDE.md](./SELF_HOSTING_GUIDE.md) for complete instructions using PM2/systemd, Cloudflare Tunnel, Nginx + Let's Encrypt, or Caddy.
+
 ScreenCraft runs as a single Node.js Web Service (serving the React frontend, Express API, and `/ws` WebSocket hub on the same port).
 
 ### 1. Create a Render Web Service
