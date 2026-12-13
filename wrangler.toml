@@ -1,0 +1,7 @@
+name = "digital-signage"
+main = "src/index.js"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "digital-signage-db"
+database_id = "f11b8640-d564-42a3-8c36-42728da59a2d"
